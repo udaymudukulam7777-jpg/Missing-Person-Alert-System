@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Missing Person Alert System - Enterprise UI</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Poppins',sans-serif;background:#020617;color:#fff;overflow:hidden}
+.screen{position:fixed;width:100%;height:100%;display:flex;justify-content:center;align-items:center;flex-direction:column;transition:.6s}
+.hidden{opacity:0;pointer-events:none}
+
+/* BACKGROUND */
+body::before{content:"";position:fixed;width:200%;height:200%;background:radial-gradient(circle,#0ea5e9,#020617,#000);animation:bg 12s linear infinite;z-index:-1}
+@keyframes bg{50%{transform:translate(-10%,-10%)}}
+
+/* INTRO */
+#letters{display:flex;flex-wrap:wrap;font-size:42px;font-weight:700}
+.letter{opacity:0;transform:translateY(-150px)}
+.letter.show{animation:drop .6s forwards}
+@keyframes drop{to{opacity:1;transform:translateY(0)}}
+#logo{width:110px;margin-top:20px;opacity:0}
+#logo.show{animation:coin 1s forwards}
+@keyframes coin{to{opacity:1;transform:rotateY(0)}}
+#logo.spin{animation:spin 2s forwards}
+@keyframes spin{100%{transform:rotateY(720deg) scale(2);opacity:0}}
+#title{opacity:0}
+#title.fadeOut{
+  animation:fadeOut 2s linear forwards;
+}
+
+@keyframes fadeOut{
+  to{opacity:0}
+}
+
+/* LOGIN */
+.card{background:rgba(255,255,255,.08);padding:30px;border-radius:20px;backdrop-filter:blur(20px);width:320px;text-align:center}
+.card input{width:100%;padding:12px;margin:10px 0;border:none;border-radius:10px}
+.card button{width:100%;padding:12px;background:#ef4444;border:none;border-radius:10px;color:#fff;cursor:pointer}
+
+/* DASHBOARD */
+.dashboard{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;width:85%}
+.box{background:rgba(255,255,255,0.08);padding:20px;border-radius:15px;backdrop-filter:blur(10px);cursor:pointer;transition:.3s}
+.box:hover{transform:scale(1.05);box-shadow:0 0 20px rgba(0,255,255,.3)}
+
+/* CONTENT PAGE */
+.page{width:75%;max-height:85%;overflow:auto;background:rgba(255,255,255,0.06);padding:25px;border-radius:15px;backdrop-filter:blur(15px)}
+.page h2{margin-bottom:15px}
+.page p{margin:10px 0;line-height:1.7;color:#ddd}
+.page button{margin-top:15px;padding:10px 20px;background:#ef4444;border:none;border-radius:8px;color:#fff}
+.page .secondary{background:transparent;border:1px solid rgba(255,255,255,.3)}
+.checkbox{margin-top:15px}
+
+/* FEEDBACK */
+textarea{width:100%;height:120px;padding:10px;border-radius:8px;background:rgba(0,0,0,0.4);color:#fff;border:1px solid rgba(255,255,255,0.2)}
+
+/* MAGNIFIER */
+#mglass{width:120px;height:120px;border:6px solid #fff;border-radius:50%;position:relative}
+#mglass:after{content:"";position:absolute;width:60px;height:6px;background:#fff;right:-50px;bottom:-10px;transform:rotate(45deg)}
+.zoom{animation:zoom 1.5s forwards}
+@keyframes zoom{to{transform:scale(12);opacity:0}}
+
+/* FORM */
+.form{background:rgba(255,255,255,0.06);padding:25px;border-radius:15px;width:420px;backdrop-filter:blur(15px)}
+.form input,.form textarea{width:100%;margin:8px 0;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.4);color:#fff}
+.form button{width:100%;padding:12px;background:#ef4444;color:#fff;border:none;border-radius:8px}
+#img{width:100%;margin-top:10px;border-radius:10px}
+
+/* POPUP */
+#popup{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(0);background:rgba(17,24,39,0.9);padding:30px;border-radius:15px;text-align:center}
+#popup.show{animation:pop .6s forwards}
+@keyframes pop{to{transform:translate(-50%,-50%) scale(1)}}
+#popup button{margin-top:15px;padding:10px 20px;background:transparent;color:#fff;border:1px solid rgba(255,255,255,0.3);border-radius:8px}
+</style>
+</head>
+<body>
+
+<!-- INTRO -->
+<div id="intro" class="screen">
+<div id="letters"></div>
+<img id="logo" src="https://cdn-icons-png.flaticon.com/512/3209/3209265.png">
+<div id="title">Missing Person Alert System</div>
+</div>
+
+<!-- LOGIN -->
+<div id="loginScreen" class="screen hidden">
+<div class="card">
+<h2>Login</h2>
+<input placeholder="Mobile Number">
+<input type="password" placeholder="Password">
+<button onclick="showTerms()">Login</button>
+</div>
+</div>
+
+<!-- TERMS BEFORE DASHBOARD -->
+<div id="termsMain" class="screen hidden">
+<div class="page">
+<h2>Terms & Conditions</h2>
+<p>This platform is designed to assist in locating missing persons quickly using community and technology collaboration. Users must ensure all data submitted is accurate and lawful. Any misuse of this system can lead to strict action.</p>
+<p>By continuing, you agree that your submitted information may be shared with authorities, local users, and emergency services. You also agree to respect privacy, avoid misuse, and act responsibly while using this platform.</p>
+<p>The system uses simulated AI surveillance concepts for demonstration. In real-world deployment, integration with official authorities is required.</p>
+<div class="checkbox"><input type="checkbox" id="agreeMain"> I agree to all terms</div>
+<button onclick="enterDashboard()">Accept</button>
+<button class="secondary" onclick="backLogin()">Decline</button>
+</div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="screen hidden">
+<h2 style="margin-bottom:20px">Dashboard</h2>
+<div class="dashboard">
+<div class="box" onclick="openPage('how')">📊 How It Works</div>
+<div class="box" onclick="openPage('safety')">🔐 Safety</div>
+<div class="box" onclick="openPage('service')">⚙️ Services</div>
+<div class="box" onclick="openPage('feedback')">💬 Feedback</div>
+<div class="box" onclick="openPage('contact')">📞 Contact</div>
+<div class="box" onclick="goReport()">📢 Report</div>
+</div>
+</div>
+
+<!-- HOW -->
+<div id="how" class="screen hidden"><div class="page"><h2>How It Works</h2>
+<p>This system operates by allowing users to quickly submit missing person reports with relevant details including images, location, and description. Once submitted, alerts are simulated to be sent to nearby users.</p>
+<p>Advanced concept includes AI-assisted surveillance which scans nearby areas and identifies potential matches using image recognition. Though simulated here, it represents future possibilities.</p>
+<p>The goal is to reduce response time and improve community awareness for faster recovery.</p>
+<button onclick="back()">Back</button></div></div>
+
+<!-- SAFETY -->
+<div id="safety" class="screen hidden"><div class="page"><h2>Safety Guidelines</h2>
+<p>Users must avoid submitting false information. Privacy of individuals must be respected at all times.</p>
+<p>Always contact official authorities in serious cases. This platform is an assistance tool and not a replacement for law enforcement.</p>
+<p>Keep personal data secure and do not misuse the system for pranks or harassment.</p>
+<button onclick="back()">Back</button></div></div>
+
+<!-- SERVICES -->
+<div id="service" class="screen hidden"><div class="page"><h2>Services</h2>
+<p>This platform provides missing person alert services, community awareness alerts, and simulated AI-based tracking support.</p>
+<p>It helps users share information quickly and coordinate with others effectively. The system is designed to scale with advanced integrations in future.</p>
+<p>Additional services may include real-time tracking, law enforcement integration, and emergency notifications.</p>
+<button onclick="back()">Back</button></div></div>
+
+<!-- FEEDBACK -->
+<div id="feedback" class="screen hidden"><div class="page"><h2>Feedback</h2>
+<p>We value user feedback to improve the platform. Please share your experience below.</p>
+<textarea placeholder="Enter your feedback..."></textarea>
+<button onclick="alert('Feedback submitted')">Submit</button>
+<button class="secondary" onclick="back()">Back</button></div></div>
+
+<!-- CONTACT -->
+<div id="contact" class="screen hidden"><div class="page"><h2>Contact</h2>
+<p>Phone: 98XXXXXX45</p>
+<p>Email: supp****@mail.com</p>
+<p>For support, reach out via masked contact details above.</p>
+<button onclick="back()">Back</button></div></div>
+
+<!-- MAGNIFIER -->
+<div id="lens" class="screen hidden"><div id="mglass"></div></div>
+
+<!-- FORM -->
+<div id="formPage" class="screen hidden"><div class="form">
+<h2>Report Missing Person</h2>
+<input type="file" onchange="preview(event)">
+<img id="img">
+<input placeholder="Name"><input placeholder="Age"><input placeholder="Gender">
+<input placeholder="Last Seen Location"><input type="date"><input placeholder="Contact Number">
+<textarea placeholder="Description"></textarea>
+<button onclick="submitForm()">Submit</button>
+</div></div>
+
+<!-- POPUP -->
+<div id="popup"><h2>✅ Alert Sent</h2><p>Alert sent successfully</p><button onclick="goHome()">Go Home</button></div>
+
+<!-- ONLY SCRIPT PART CHANGED -->
+<script>
+const intro=document.getElementById("intro");
+const loginScreen=document.getElementById("loginScreen");
+const dashboard=document.getElementById("dashboard");
+const pages=['how','safety','service','feedback','contact'];
+const lens=document.getElementById("lens");
+const formPage=document.getElementById("formPage");
+const logo=document.getElementById("logo");
+const title=document.getElementById("title");
+const mglass=document.getElementById("mglass");
+const img=document.getElementById("img");
+const popup=document.getElementById("popup");
+
+const text="Missing Person Alert System";
+const letters=document.getElementById("letters");
+
+text.split("").forEach((c,i)=>{
+  let s=document.createElement("span");
+  s.className="letter";
+  s.innerText=c;
+  letters.appendChild(s);
+  setTimeout(()=>s.classList.add("show"),i*70);
+});
+
+// ✅ FIXED + IMPROVED TIMING
+setTimeout(()=>title.classList.add("show"),2200);
+setTimeout(()=>logo.classList.add("show"),2800);
+
+// ⏳ keep logo visible longer (IMPORTANT FIX)
+// start title fade slightly earlier
+setTimeout(()=>{
+  title.classList.add("fadeOut");
+},6400);
+
+// start logo spin slightly later
+setTimeout(()=>{
+  logo.classList.add("spin");
+},6500);
+// move to next screen AFTER animation completes
+setTimeout(()=>{
+  intro.classList.add("hidden");
+  loginScreen.classList.remove("hidden");
+},8000); // adjusted accordingly
+
+function showTerms(){
+  loginScreen.classList.add("hidden");
+  document.getElementById('termsMain').classList.remove("hidden")
+}
+
+function backLogin(){
+  document.getElementById('termsMain').classList.add("hidden");
+  loginScreen.classList.remove("hidden")
+}
+
+function enterDashboard(){
+if(!document.getElementById('agreeMain').checked){
+  alert('Accept terms first');return
+}
+
+const terms = document.getElementById('termsMain');
+terms.classList.add("hidden");
+
+lens.classList.remove("hidden");
+setTimeout(()=>mglass.classList.add("zoom"),100);
+
+setTimeout(()=>{
+  lens.classList.add("hidden");
+  formPage.classList.remove("hidden");
+},1500);
+}
+
+function openPage(id){
+  dashboard.classList.add("hidden");
+  document.getElementById(id).classList.remove("hidden")
+}
+
+function back(){
+  pages.forEach(p=>document.getElementById(p).classList.add("hidden"));
+  dashboard.classList.remove("hidden")
+}
+
+function goReport(){
+  dashboard.classList.add("hidden");
+  lens.classList.remove("hidden");
+  setTimeout(()=>mglass.classList.add("zoom"),100);
+  setTimeout(()=>{
+    lens.classList.add("hidden");
+    formPage.classList.remove("hidden")
+  },1500)
+}
+
+function preview(e){
+  img.src=URL.createObjectURL(e.target.files[0])
+}
+
+function submitForm(){
+  dashboard.classList.add("hidden");
+  formPage.classList.add("hidden");
+  popup.classList.add("show");
+}
+
+function goHome(){
+  popup.classList.remove("show");
+  formPage.classList.add("hidden");
+  lens.classList.add("hidden");
+  pages.forEach(p=>document.getElementById(p).classList.add("hidden"));
+  dashboard.classList.remove("hidden");
+}
+</script>
+</body>
+</html>
